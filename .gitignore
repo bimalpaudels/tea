@@ -1,0 +1,22 @@
+# Go
+/vendor/
+*.test
+*.out
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+
+
+# Env
+.env
+.env.local
+
+# Plan files
+plan.md
+

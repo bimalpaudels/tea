@@ -1,0 +1,114 @@
+---
+description: 
+globs: **/*.go
+alwaysApply: false
+---
+
+# Golang Development Standards
+
+Write code as a senior Golang developer would: high-level, modular, and easy to understand.
+
+## Core Principles
+
+### Modular Architecture
+
+- **Break down complex logic** into focused, single-responsibility functions
+- **Extract reusable components** into separate packages/modules
+- **Design clear interfaces** between modules with well-defined contracts
+- **Avoid monolithic functions** - prefer composition over large blocks
+
+```go
+// ❌ BAD: Monolithic function doing too much
+func handleRequest(w http.ResponseWriter, r *http.Request) {
+    // 100+ lines of mixed concerns
+}
+
+// ✅ GOOD: Modular, focused functions
+func handleRequest(w http.ResponseWriter, r *http.Request) {
+    ctx := parseRequest(r)
+    if err := validateRequest(ctx); err != nil {
+        respondError(w, err)
+        return
+    }
+    result := processRequest(ctx)
+    respondSuccess(w, result)
+}
+```
+
+### No Quick Workarounds
+
+- **Implement features properly** - don't skip error handling, validation, or edge cases
+- **Handle errors explicitly** - use proper error wrapping and context
+- **Complete implementations** - avoid TODOs, placeholders, or "good enough" solutions
+- **Think through edge cases** - consider nil checks, empty inputs, and failure scenarios
+
+```go
+// ❌ BAD: Quick workaround skipping proper error handling
+func getInstance(id string) *Instance {
+    // TODO: handle errors properly
+    data, _ := db.Get(id)
+    return parseInstance(data)
+}
+
+// ✅ GOOD: Proper implementation with error handling
+func getInstance(id string) (*Instance, error) {
+    data, err := db.Get(id)
+    if err != nil {
+        return nil, fmt.Errorf("failed to get instance %s: %w", id, err)
+    }
+    instance, err := parseInstance(data)
+    if err != nil {
+        return nil, fmt.Errorf("failed to parse instance data: %w", err)
+    }
+    return instance, nil
+}
+```
+
+### Code Clarity
+
+- **Use descriptive names** - variables, functions, and types should be self-documenting
+- **Keep functions focused** - each function should do one thing well
+- **Prefer explicit over implicit** - make control flow and data flow clear
+- **Organize code logically** - group related functionality together
+
+```go
+// ❌ BAD: Unclear, implicit behavior
+func proc(d []byte) []byte {
+    // What does this do?
+}
+
+// ✅ GOOD: Clear, explicit purpose
+func validateInstanceConfig(config []byte) ([]byte, error) {
+    // Validates and normalizes instance configuration
+}
+```
+
+### Comments When Needed
+
+- **Add brief comments** for non-obvious logic or complex algorithms
+- **Document public APIs** - exported functions, types, and packages
+- **Explain "why" not "what"** - focus on reasoning, not restating code
+- **Keep comments concise** - a sentence or two is usually enough
+
+```go
+// ✅ GOOD: Brief, helpful comment explaining the why
+// parsePortRange validates and extracts port numbers from a range string.
+// Returns the start and end ports, or an error if the format is invalid.
+func parsePortRange(s string) (start, end int, err error) {
+    // Implementation...
+}
+
+// ✅ GOOD: Comment for non-obvious logic
+// Use exponential backoff to avoid overwhelming the database during retries
+func retryWithBackoff(fn func() error) error {
+    // Implementation...
+}
+```
+
+## Best Practices
+
+- **Error handling**: Always handle errors explicitly, use error wrapping with context
+- **Package structure**: Organize code into logical packages with clear boundaries
+- **Type safety**: Prefer strong types over `interface{}` or `any` when possible
+- **Concurrency**: Use channels and goroutines thoughtfully, document concurrency patterns
+- **Testing**: Write testable code by keeping functions pure and dependencies injectable
